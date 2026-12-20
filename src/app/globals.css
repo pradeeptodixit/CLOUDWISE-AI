@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #050a14;
+}
+
+body {
+  background-color: #050a14;
+  color: #e2e8f0;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: hidden;
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #070d19;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e2f52;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2f497d;
+}
+
+/* Visible accessible focus rings */
+:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+@layer components {
+  .cw-card {
+    @apply rounded-2xl border border-slate-700/40 bg-navy-900/80 backdrop-blur-sm shadow-lg shadow-black/20;
+  }
+  .cw-card-hover {
+    @apply cw-card transition-all duration-200 hover:border-blue-500/40 hover:bg-navy-800/80;
+  }
+  .cw-panel {
+    @apply rounded-xl border border-slate-700/40 bg-navy-950/70;
+  }
+  .cw-label {
+    @apply block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5;
+  }
+  .cw-input {
+    @apply w-full rounded-lg border border-slate-700/70 bg-navy-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 transition-colors focus:border-cyan-400/70 focus:outline-none focus:ring-2 focus:ring-cyan-400/20;
+  }
+  .cw-select {
+    @apply cw-input cursor-pointer;
+  }
+  .cw-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-900/40 transition-all hover:from-blue-500 hover:to-cyan-400 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .cw-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-600/60 bg-navy-800/80 px-4 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-cyan-400/50 hover:text-white hover:bg-navy-700/80 disabled:opacity-50;
+  }
+  .cw-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium tracking-wide;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

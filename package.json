@@ -1,0 +1,39 @@
+{
+  "name": "cloudwise-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CLOUDWISE AI — Intelligent Cloud Cost & Architecture Optimisation Platform for ABES Cloud Hackathon 2026 (Problem Statement 2: CloudWise). Created and Engineered by Pradeepto Dixit.",
+  "author": "Pradeepto Dixit",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "lucide-react": "^0.469.0",
+    "next": "^16.5.3",
+    "pg": "^8.13.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^2.15.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

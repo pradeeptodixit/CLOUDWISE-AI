@@ -1,0 +1,42 @@
+﻿# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Next.js
+.next/
+out/
+
+# Production
+build/
+
+# Environment variables and secrets
+.env*
+!.env.example
+
+# Local fallback database
+data/
+
+# Testing
+coverage/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Certificates and keys
+*.pem
+*.key
+
+# Local backups and audit snapshots
+*.bak
+audit_before.json
