@@ -24,6 +24,7 @@ export async function GET() {
       status: overallStatus,
       service: PROJECT_META.name,
       creator: PROJECT_META.creator,
+      roll_no: PROJECT_META.rollNo,
       problem: PROJECT_META.problemId,
       environment: process.env.VERCEL_ENV || process.env.NODE_ENV || "development",
       version: process.env.APP_VERSION || PROJECT_META.version,

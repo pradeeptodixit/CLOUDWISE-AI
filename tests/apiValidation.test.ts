@@ -14,7 +14,10 @@ describe("Validation & API Endpoint Tests", () => {
   });
 
   it("rejects invalid hourly traffic length (<24 or >24)", () => {
-    const bad = { ...WORKLOAD_PRESETS[0].workload, hourlyTraffic: [10, 20, 30] };
+    const bad = {
+      ...WORKLOAD_PRESETS[0].workload,
+      hourlyTraffic: [10, 20, 30],
+    };
     expect(workloadSchema.safeParse(bad).success).toBe(false);
   });
 
@@ -29,8 +32,37 @@ describe("Validation & API Endpoint Tests", () => {
   });
 
   it("rejects compare requests with fewer than 2 scenario ids", () => {
-    expect(compareScenariosSchema.safeParse({ ids: ["only-one"] }).success).toBe(false);
-    expect(compareScenariosSchema.safeParse({ ids: ["a", "b"] }).success).toBe(true);
+    expect(
+      compareScenariosSchema.safeParse({ ids: ["only-one"] }).success,
+    ).toBe(false);
+    expect(compareScenariosSchema.safeParse({ ids: ["a", "b"] }).success).toBe(
+      true,
+    );
+  });
+
+  it("rejects invalid experimental options", async () => {
+    const invalidOptions = [
+      { targetUtilisationOverride: 0.1 },
+      { targetUtilisationOverride: 1.2 },
+      { trafficMultiplier: 0 },
+      { trafficMultiplier: 11 },
+      { simulationPlatform: "invalid" },
+      { simulationVmTier: "ultra" },
+    ];
+
+    for (const options of invalidOptions) {
+      const req = new NextRequest("http://localhost:3000/api/estimate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          workload: WORKLOAD_PRESETS[0].workload,
+          options,
+        }),
+      });
+
+      const res = await estimatePost(req);
+      expect(res.status).toBe(400);
+    }
   });
 
   it("POST /api/estimate returns complete structured JSON for valid workload", async () => {
@@ -72,7 +104,12 @@ describe("Validation & API Endpoint Tests", () => {
     expect(data.service).toBe("CLOUDWISE AI");
     expect(data.creator).toBe("Pradeepto Dixit");
     expect(data.problem).toBe("CloudWise / Problem 2");
-    expect(["connected", "not_configured", "degraded"]).toContain(data.database.status);
+    expect(data.roll_no).toBe("2500320100828");
+    expect(typeof data.commit).toBe("string");
+    expect(data.commit.length).toBeGreaterThan(0);
+    expect(["connected", "not_configured", "degraded"]).toContain(
+      data.database.status,
+    );
     expect(typeof data.timestamp).toBe("string");
   });
 });
