@@ -286,9 +286,15 @@ export async function createScenario(
               JSON.stringify(analysis.simulation.rows),
             ]
           );
+
+
+
+
+
           await client.query(
             `INSERT INTO decision_evidence (
-              id, scenario_version_id, evidence_code, rate_card_version, completeness_pct, evidence_snapshot_json
+              id, scenario_version_id, evidence_code, rate_card_version,
+              completeness_pct, evidence_snapshot_json
             ) VALUES ($1,$2,$3,$4,$5,$6::jsonb)`,
             [
               crypto.randomUUID(),
@@ -441,6 +447,7 @@ export async function updateScenario(
               }),
             ]
           );
+
           await client.query(
             `INSERT INTO simulation_results (
               id, scenario_version_id, platform, target_utilisation, scale_up_delay_hours,
@@ -458,6 +465,21 @@ export async function updateScenario(
               analysis.simulation.summary.monthlyComputeDelayed,
               analysis.simulation.summary.monthlyComputeFixed,
               JSON.stringify(analysis.simulation.rows),
+            ]
+          );
+
+          await client.query(
+            `INSERT INTO decision_evidence (
+              id, scenario_version_id, evidence_code, rate_card_version,
+              completeness_pct, evidence_snapshot_json
+            ) VALUES ($1,$2,$3,$4,$5,$6::jsonb)`,
+            [
+              crypto.randomUUID(),
+              versionId,
+              analysis.evidenceLedger.evidenceId,
+              analysis.evidenceLedger.rateCardVersion,
+              analysis.evidenceLedger.evidenceCompletenessPct,
+              JSON.stringify(analysis.evidenceLedger),
             ]
           );
           await client.query("COMMIT");
