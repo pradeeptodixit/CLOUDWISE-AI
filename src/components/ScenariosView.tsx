@@ -43,6 +43,8 @@ export default function ScenariosView({
   const [shareMsg, setShareMsg] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const toggleCompare = (id: string) => {
     setCompareIds((prev) =>
@@ -186,6 +188,8 @@ export default function ScenariosView({
                     {isEditing ? (
                       <div className="flex gap-1.5">
                         <input
+                          id={`sc-rename-${sc.id}`}
+                          name={`sc-rename-${sc.id}`}
                           type="text"
                           className="cw-input py-1 text-xs"
                           value={editValue}
@@ -214,6 +218,8 @@ export default function ScenariosView({
                   </div>
                   <label className="flex items-center gap-1 text-[10px] text-slate-300 cursor-pointer shrink-0">
                     <input
+                      id={`sc-compare-${sc.id}`}
+                      name={`sc-compare-${sc.id}`}
                       type="checkbox"
                       checked={isComparing}
                       onChange={() => toggleCompare(sc.id)}
@@ -278,14 +284,49 @@ export default function ScenariosView({
                   >
                     <Share2 className="h-3 w-3 text-cyan-400" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteScenario(sc.id)}
-                    className="cw-btn-secondary py-1 px-2 text-[11px] hover:border-rose-500/60 hover:text-rose-300 ml-auto"
-                    title="Delete scenario"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </button>
+                  {confirmDeleteId === sc.id ? (
+                    <div
+                      className="flex items-center gap-1.5 ml-auto"
+                      role="group"
+                      aria-label={`Confirm deleting ${sc.name}`}
+                    >
+                      <span className="text-[11px] font-medium text-rose-300">Delete?</span>
+                      <button
+                        type="button"
+                        disabled={deletingId === sc.id}
+                        onClick={async () => {
+                          setDeletingId(sc.id);
+                          try {
+                            await onDeleteScenario(sc.id);
+                          } finally {
+                            setDeletingId(null);
+                            setConfirmDeleteId(null);
+                          }
+                        }}
+                        className="rounded-lg border border-rose-500/70 bg-rose-600/80 px-2 py-1 text-[11px] font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                      >
+                        {deletingId === sc.id ? "Deleting..." : "Confirm"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deletingId === sc.id}
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="cw-btn-secondary py-1 px-2 text-[11px]"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(sc.id)}
+                      className="cw-btn-secondary py-1 px-2 text-[11px] hover:border-rose-500/60 hover:text-rose-300 ml-auto"
+                      title="Delete scenario"
+                      aria-label={`Delete scenario ${sc.name}`}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  )}
                 </div>
               </div>
             );

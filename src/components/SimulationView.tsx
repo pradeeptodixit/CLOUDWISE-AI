@@ -80,6 +80,8 @@ export default function SimulationView({
           </div>
 
           <select
+            id="sim-traffic-multiplier"
+            name="sim-traffic-multiplier"
             aria-label="Traffic multiplier for simulation"
             className="cw-select w-auto py-1.5 text-xs"
             value={options.trafficMultiplier ?? 1}

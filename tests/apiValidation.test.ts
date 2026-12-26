@@ -33,11 +33,16 @@ describe("Validation & API Endpoint Tests", () => {
 
   it("rejects compare requests with fewer than 2 scenario ids", () => {
     expect(
-      compareScenariosSchema.safeParse({ ids: ["only-one"] }).success,
+      compareScenariosSchema.safeParse({ ids: ["sample-college_erp"] }).success,
     ).toBe(false);
     expect(compareScenariosSchema.safeParse({ ids: ["a", "b"] }).success).toBe(
-      true,
+      false,
     );
+    expect(
+      compareScenariosSchema.safeParse({
+        ids: ["sample-college_erp", "sample-food_delivery"],
+      }).success,
+    ).toBe(true);
   });
 
   it("rejects invalid experimental options", async () => {

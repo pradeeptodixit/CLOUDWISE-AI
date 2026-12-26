@@ -351,7 +351,7 @@ export default function OptimizationLab({
               <span>Traffic Multiplier</span>
               <strong className="font-mono text-cyan-300">{wiTrafficMult.toFixed(2)}×</strong>
             </span>
-            <input type="range" min={0.5} max={3} step={0.25} value={wiTrafficMult} onChange={(e) => setWiTrafficMult(Number(e.target.value))} className="w-full accent-cyan-400" />
+            <input id="wi-traffic-mult" name="wi-traffic-mult" type="range" min={0.5} max={3} step={0.25} value={wiTrafficMult} onChange={(e) => setWiTrafficMult(Number(e.target.value))} className="w-full accent-cyan-400" />
           </label>
 
           <label className="cw-panel p-3 space-y-1.5 block">
@@ -359,7 +359,7 @@ export default function OptimizationLab({
               <span>User Count Multiplier</span>
               <strong className="font-mono text-cyan-300">{wiUserMult.toFixed(2)}×</strong>
             </span>
-            <input type="range" min={0.1} max={3} step={0.1} value={wiUserMult} onChange={(e) => setWiUserMult(Number(e.target.value))} className="w-full accent-cyan-400" />
+            <input id="wi-user-mult" name="wi-user-mult" type="range" min={0.1} max={3} step={0.1} value={wiUserMult} onChange={(e) => setWiUserMult(Number(e.target.value))} className="w-full accent-cyan-400" />
           </label>
 
           <label className="cw-panel p-3 space-y-1.5 block">
@@ -367,7 +367,7 @@ export default function OptimizationLab({
               <span>Storage Multiplier</span>
               <strong className="font-mono text-cyan-300">{wiStorageMult.toFixed(2)}×</strong>
             </span>
-            <input type="range" min={0.5} max={4} step={0.25} value={wiStorageMult} onChange={(e) => setWiStorageMult(Number(e.target.value))} className="w-full accent-cyan-400" />
+            <input id="wi-storage-mult" name="wi-storage-mult" type="range" min={0.5} max={4} step={0.25} value={wiStorageMult} onChange={(e) => setWiStorageMult(Number(e.target.value))} className="w-full accent-cyan-400" />
           </label>
 
           <label className="cw-panel p-3 space-y-1.5 block">
@@ -375,7 +375,7 @@ export default function OptimizationLab({
               <span>Egress Multiplier</span>
               <strong className="font-mono text-cyan-300">{wiEgressMult.toFixed(2)}×</strong>
             </span>
-            <input type="range" min={0.5} max={4} step={0.25} value={wiEgressMult} onChange={(e) => setWiEgressMult(Number(e.target.value))} className="w-full accent-cyan-400" />
+            <input id="wi-egress-mult" name="wi-egress-mult" type="range" min={0.5} max={4} step={0.25} value={wiEgressMult} onChange={(e) => setWiEgressMult(Number(e.target.value))} className="w-full accent-cyan-400" />
           </label>
 
           <label className="cw-panel p-3 space-y-1.5 block">
@@ -383,11 +383,11 @@ export default function OptimizationLab({
               <span>Experimental Target Util</span>
               <strong className="font-mono text-amber-300">{Math.round(wiUtil * 100)}%</strong>
             </span>
-            <input type="range" min={0.4} max={0.95} step={0.05} value={wiUtil} onChange={(e) => setWiUtil(Number(e.target.value))} className="w-full accent-amber-400" />
+            <input id="wi-target-util" name="wi-target-util" type="range" min={0.4} max={0.95} step={0.05} value={wiUtil} onChange={(e) => setWiUtil(Number(e.target.value))} className="w-full accent-amber-400" />
           </label>
 
           <label className="cw-panel p-3 flex items-center gap-2.5 cursor-pointer text-slate-200">
-            <input type="checkbox" checked={wiStrictResidency} onChange={(e) => setWiStrictResidency(e.target.checked)} className="h-4 w-4 accent-violet-400" />
+            <input id="wi-strict-residency" name="wi-strict-residency" type="checkbox" checked={wiStrictResidency} onChange={(e) => setWiStrictResidency(e.target.checked)} className="h-4 w-4 accent-violet-400" />
             <span>Force Strict On-Soil Data Residency</span>
           </label>
         </div>

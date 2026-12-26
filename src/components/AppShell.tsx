@@ -52,24 +52,26 @@ export default function AppShell() {
     [workload, options]
   );
 
-  const loadScenarios = useCallback(async () => {
-    try {
-      const res = await fetch("/api/scenarios", { cache: "no-store" });
-      if (!res.ok) return;
-      const data = (await res.json()) as {
-        scenarios: SavedScenario[];
-        storageMode: "postgres" | "local_fallback";
-      };
-      setScenarios(data.scenarios);
-      setStorageMode(data.storageMode);
-    } catch {
-      // Offline graceful keep
-    }
-  }, []);
-
   useEffect(() => {
-    void loadScenarios();
-  }, [loadScenarios]);
+    let active = true;
+    fetch("/api/scenarios", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok || !active) return;
+        const data = (await res.json()) as {
+          scenarios: SavedScenario[];
+          storageMode: "postgres" | "local_fallback";
+        };
+        if (!active) return;
+        setScenarios(data.scenarios);
+        setStorageMode(data.storageMode);
+      })
+      .catch(() => {
+        // Offline graceful keep
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSaveCurrent = useCallback(
     async (name: string, description: string) => {

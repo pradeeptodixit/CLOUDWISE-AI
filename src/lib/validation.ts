@@ -81,6 +81,29 @@ export const updateScenarioSchema = z.object({
   workload: workloadSchema.optional(),
 });
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SAMPLE_ID_REGEX = /^sample-[a-z0-9_-]{2,40}$/i;
+export const SHARE_TOKEN_REGEX = /^[A-Za-z0-9_-]{8,64}$/;
+
+export const scenarioIdSchema = z
+  .string()
+  .trim()
+  .min(1, "Scenario ID is required")
+  .max(64, "Scenario ID is too long")
+  .refine((val) => UUID_REGEX.test(val) || SAMPLE_ID_REGEX.test(val), {
+    message: "Invalid scenario ID format",
+  });
+
+export const shareTokenSchema = z
+  .string()
+  .trim()
+  .min(8, "Invalid share token format")
+  .max(64, "Invalid share token format")
+  .regex(SHARE_TOKEN_REGEX, "Invalid share token format");
+
 export const compareScenariosSchema = z.object({
-  ids: z.array(z.string().min(1).max(120)).min(2, "Select at least 2 scenarios to compare").max(5),
+  ids: z
+    .array(scenarioIdSchema)
+    .min(2, "Select at least 2 scenarios to compare")
+    .max(5, "Compare at most 5 scenarios at once"),
 });

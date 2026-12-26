@@ -67,11 +67,11 @@ Choosing a cloud service model (IaaS, PaaS, SaaS) and deployment model (public, 
 
 ## 6. Technical Architecture
 
-- **Frontend:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, Recharts, Lucide icons, jsPDF + jspdf-autotable.
-- **Validation & Engines:** Pure TypeScript modules in `src/lib/engine/` (decoupled from React) + Zod schemas.
-- **API Layer:** Next.js serverless Route Handlers (`/api/estimate`, `/health`, `/api/scenarios/*`, `/api/share/*`).
-- **Persistence:** PostgreSQL via `pg` (free-tier Neon or Supabase) using parameterized SQL queries, with transparent local JSON fallback (`data/scenarios.local.json`) when `DATABASE_URL` is not configured.
-- **Testing:** Vitest unit, simulation, advisor, optimiser, validation, and route-handler tests.
+- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Recharts, Lucide icons, jsPDF 4 + jspdf-autotable 5.
+- **Validation & Engines:** Pure TypeScript modules in `src/lib/engine/` (decoupled from React) + Zod 4 schemas.
+- **API Layer:** Next.js serverless Route Handlers (`/api/estimate`, `/health`, `/api/scenarios/*`, `/api/share/*`) with shared byte-size guards (`src/lib/http.ts`) and security headers (`next.config.ts`).
+- **Persistence:** Production database is **Neon PostgreSQL** via `pg` using parameterized SQL queries, with transparent local JSON fallback (`data/scenarios.local.json`) when `DATABASE_URL` is not configured.
+- **Linting & Testing:** ESLint 9 (`eslint-config-next`) and Vitest 5 unit, simulation, advisor, optimiser, PDF, validation, and security hardening tests.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the complete system diagram distinguishing the real hosting infrastructure from the simulated ABES Cloud pricing models.
 
@@ -100,7 +100,7 @@ Normalized 8-table PostgreSQL schema in `db/schema.sql`:
 ```bash
 npm install
 cp .env.example .env.local
-# Optional: set DATABASE_URL to your free-tier Neon or Supabase PostgreSQL connection string
+# Optional: set DATABASE_URL to your Neon PostgreSQL connection string
 npm run dev
 ```
 
@@ -112,6 +112,7 @@ Environment variables (see `.env.example`, no secrets committed):
 ## 10. Testing & Type Checking
 
 ```bash
+npm run lint
 npm run typecheck
 npm test
 npm run build
@@ -121,10 +122,10 @@ npm run build
 
 Designed for zero-cost hosting using approved free tiers:
 - **Frontend & Serverless API:** Vercel Hobby free tier (no credit card required for basic hobby use).
-- **Database:** Neon or Supabase free-tier PostgreSQL (`db/schema.sql`). Note free-tier auto-suspend/cold-start latencies.
+- **Database:** Neon PostgreSQL free tier (active production database). Note free-tier auto-suspend/cold-start latencies.
 - **No paid AI API required:** All advisors, insights, and explanations run deterministically with zero external billing.
 
-*Note: Actual live deployment URL and hosted database credentials must be configured and submitted by the creator via the official hackathon submission portal.*
+*Note: Submit the deployed frontend URL and health endpoint URL through the official hackathon portal. The production `DATABASE_URL` is configured privately in Vercel environment settings. Never publish or submit database credentials.*
 
 ## 12. Scalability Design for 800 Simultaneous Users
 
@@ -134,8 +135,18 @@ Designed for zero-cost hosting using approved free tiers:
 - **Payload guards** (64 KB cap on `POST /api/estimate`) and strict Zod validation protect against malformed or oversized payloads.
 - *Disclosure:* This section describes **architectural scalability design**, not a claim of a completed 800-user production load test.
 
-## 13. Limitations & Assumptions
+## 13. Security Architecture, Shared Access & Limitations
 
+CLOUDWISE AI is intentionally a **login-free, shared demonstration platform** for hackathon evaluators:
+- There are **no** accounts, OAuth flows, sessions, or owner-specific scenario isolation.
+- Saved scenarios are **shared demonstration data**, not private records — do not enter confidential information.
+- **No real cloud credentials** are required or accepted; cost modeling uses the **fictional ABES Cloud rate card (`ABES-2026-v1.0`)**.
+- **Shared links (`/share/[token]` & `GET /api/share/[token]`) are strictly read-only** (only `GET` is implemented; existing token format is preserved).
+- **Production database:** Neon PostgreSQL (`DATABASE_URL`), with automatic local fallback when unset.
+- **Rate limiting limitation:** An in-memory limiter is intentionally *not* used because Vercel serverless isolates do not share memory; adding a paid store or Neon write-heavy table was avoided to preserve zero-cost operation and availability. Edge/WAF rate limiting (e.g., Vercel Firewall) is recommended if traffic grows beyond evaluation.
+- See [docs/SECURITY.md](docs/SECURITY.md) for full details on request body limits (`64 KB` / `8 KB`), UUID validation, HTTP security headers, error sanitization, and inline delete confirmation.
+
+### Analytical Limitations & Assumptions
 - All advisors use transparent rule-based weighted scoring — **not** trained machine-learning models.
 - On-premise pricing covers capacity up to one Large VM (`400 req/s`); additional hardware expansion is intentionally unpriced rather than invented.
 - Scale-down delay is unspecified in the official rate card; CLOUDWISE AI documents immediate release at the next hour boundary (min 1 instance).
@@ -144,6 +155,7 @@ Designed for zero-cost hosting using approved free tiers:
 
 ## 14. Additional Documentation
 
+- Security Architecture & Limitations: `docs/SECURITY.md`
 - Architecture Diagram & Hosting vs Simulation Clarity: `docs/ARCHITECTURE.md`
 - 2–3 Minute Demo Script & Recording Checklist: `docs/DEMO_SCRIPT.md`
 - 55+ Viva Questions & Module Walkthrough: `docs/VIVA_PREP.md`

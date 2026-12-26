@@ -498,6 +498,8 @@ export default function WorkloadStudio({
             <div className="flex items-end pb-1">
               <label className="flex items-center gap-2.5 cursor-pointer rounded-lg border border-slate-700/60 bg-navy-950 px-3 py-2.5 w-full text-xs text-slate-200 hover:border-cyan-400/50">
                 <input
+                  id="wl-shared-cluster"
+                  name="wl-shared-cluster"
                   type="checkbox"
                   checked={workload.sharedInstitutionCluster}
                   onChange={(e) => update("sharedInstitutionCluster", e.target.checked)}

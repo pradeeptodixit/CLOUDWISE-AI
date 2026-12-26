@@ -7,7 +7,6 @@ import {
 import { formatINR } from "../format";
 import type {
   CalculationTraceStep,
-  CostModelKey,
   ExperimentalOptions,
   FiveWayCostResult,
   ModelCostBreakdown,

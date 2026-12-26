@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runFullAnalysis } from "@/lib/engine";
+import { MAX_ESTIMATE_BODY_BYTES, readJsonWithLimit } from "@/lib/http";
 import { estimateRequestSchema, workloadSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
-
-const MAX_BODY_BYTES = 64 * 1024; // 64 KB safety limit
 
 /**
  * Mandatory Cost & Recommendation Endpoint: POST /api/estimate
@@ -12,32 +11,12 @@ const MAX_BODY_BYTES = 64 * 1024; // 64 KB safety limit
  */
 export async function POST(req: NextRequest) {
   try {
-    const contentLength = Number(req.headers.get("content-length") ?? "0");
-    if (contentLength > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        { error: "Payload too large", maxBytes: MAX_BODY_BYTES },
-        { status: 413 }
-      );
+    const read = await readJsonWithLimit(req, MAX_ESTIMATE_BODY_BYTES);
+    if (!read.ok) {
+      return read.response;
     }
 
-    const rawText = await req.text();
-    if (rawText.length > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        { error: "Payload too large", maxBytes: MAX_BODY_BYTES },
-        { status: 413 }
-      );
-    }
-
-    let body: unknown;
-    try {
-      body = JSON.parse(rawText);
-    } catch {
-      return NextResponse.json(
-        { error: "Invalid JSON body" },
-        { status: 400 }
-      );
-    }
-
+    const body = read.data;
     const wrappedParse = estimateRequestSchema.safeParse(body);
     let workload;
     let options;
@@ -61,9 +40,12 @@ export async function POST(req: NextRequest) {
     }
 
     const analysis = runFullAnalysis(workload, options);
-    return NextResponse.json(analysis, { status: 200 });
+    return NextResponse.json(analysis, {
+      status: 200,
+      headers: { "Cache-Control": "no-store" },
+    });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unexpected estimation error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[POST /api/estimate]", err);
+    return NextResponse.json({ error: "Unexpected estimation error" }, { status: 500 });
   }
 }

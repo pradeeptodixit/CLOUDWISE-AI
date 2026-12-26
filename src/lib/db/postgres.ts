@@ -1,7 +1,6 @@
 import { Pool } from "pg";
 
 declare global {
-  // eslint-disable-next-line no-var
   var __cloudwisePgPool: Pool | undefined;
 }
 
@@ -65,11 +64,15 @@ export async function probeDatabaseHealth(): Promise<DbHealthReport> {
       detail: "PostgreSQL connection verified via live query.",
     };
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Database query failed";
+    const code =
+      err && typeof err === "object" && "code" in err && typeof err.code === "string"
+        ? err.code
+        : null;
+    const safeCode = code && /^[A-Z0-9_]{2,32}$/.test(code) ? ` (${code})` : "";
     return {
       status: "degraded",
       latencyMs: Date.now() - start,
-      detail: `PostgreSQL unreachable (${msg.slice(0, 120)}). Falling back gracefully.`,
+      detail: `PostgreSQL unreachable${safeCode}. Falling back gracefully.`,
     };
   }
 }

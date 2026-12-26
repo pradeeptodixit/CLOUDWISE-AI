@@ -16,14 +16,13 @@ vi.mock("jspdf", async () => {
   class SpyJsPDF extends RealJsPDF {
     constructor(options?: ConstructorParameters<typeof RealJsPDF>[0]) {
       super(options);
-      const instance = this;
-      instance.save = ((filename?: string) => {
+      this.save = ((filename?: string) => {
         captured.filename = filename ?? "";
-        captured.pageCount = instance.getNumberOfPages();
-        captured.dataUri = instance.output("datauristring");
+        captured.pageCount = this.getNumberOfPages();
+        captured.dataUri = this.output("datauristring");
         captured.calls += 1;
-        return instance;
-      }) as unknown as typeof instance.save;
+        return this;
+      }) as unknown as typeof this.save;
     }
   }
 
